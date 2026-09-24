@@ -1,0 +1,75 @@
+{
+  "chest-xray": {
+    "title": "Chest Xray PA 3-8-2010.png",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Chest_Xray_PA_3-8-2010.png",
+    "license": "CC0",
+    "artist": "Stillwaterising",
+    "page": "https://commons.wikimedia.org/wiki/File:Chest_Xray_PA_3-8-2010.png",
+    "size": [
+      1024,
+      830
+    ]
+  },
+  "pneumonia": {
+    "title": "File:X-ray of lobar pneumonia.jpg",
+    "license": "CC0",
+    "artist": "Mikael H\u00e4ggstr\u00f6m, M.D. Author info - Reusing images- Conflicts of interest:\u00a0 None\nMikael H\u00e4ggstr\u00f6m, M.D.Consent note: Written informed consent was obtained from the individual, including online publication.",
+    "page": "https://commons.wikimedia.org/wiki/File:X-ray_of_lobar_pneumonia.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/51/X-ray_of_lobar_pneumonia.jpg",
+    "expect": "consolidation / pneumonia"
+  },
+  "heart-failure": {
+    "title": "File:Chest radiograph of a lung with Kerley B lines.jpg",
+    "license": "CC0",
+    "artist": "Mikael H\u00e4ggstr\u00f6m",
+    "page": "https://commons.wikimedia.org/wiki/File:Chest_radiograph_of_a_lung_with_Kerley_B_lines.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Chest_radiograph_of_a_lung_with_Kerley_B_lines.jpg",
+    "expect": "cardiomegaly / oedema"
+  },
+  "subdural": {
+    "title": "File:Trauma subdural arrow.jpg",
+    "license": "Public domain",
+    "artist": "Glitzy queen00 at English Wikipedia",
+    "page": "https://commons.wikimedia.org/wiki/File:Trauma_subdural_arrow.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Trauma_subdural_arrow.jpg",
+    "expect": "subdural haematoma"
+  },
+  "mammogram": {
+    "title": "Mammo breast cancer wArrows.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Mammo_breast_cancer_wArrows.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Bakerstmd",
+    "page": "https://commons.wikimedia.org/wiki/File:Mammo_breast_cancer_wArrows.jpg",
+    "size": [
+      450,
+      329
+    ]
+  },
+  "skin-lesion": {
+    "title": "Melanoma.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Melanoma.jpg",
+    "license": "Public domain",
+    "artist": "Unknown authorUnknown author",
+    "page": "https://commons.wikimedia.org/wiki/File:Melanoma.jpg",
+    "size": [
+      1024,
+      713
+    ]
+  },
+  "breast-histo": {
+    "title": "File:Histopathology of a lymph node with metastatic invasive ductal carcinoma from the breast, Original.jpg",
+    "license": "CC0",
+    "artist": "Mikael H\u00e4ggstr\u00f6m, M.D. Author info - Reusing images- Conflicts of interest:\u00a0 None\nMikael H\u00e4ggstr\u00f6m, M.D.Consent note: Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features (List of HIPAA identifiers) in the media and case information (See also HIPAA case reports guidance).",
+    "page": "https://commons.wikimedia.org/wiki/File:Histopathology_of_a_lymph_node_with_metastatic_invasive_ductal_carcinoma_from_the_breast,_Original.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/Histopathology_of_a_lymph_node_with_metastatic_invasive_ductal_carcinoma_from_the_breast%2C_Original.jpg",
+    "expect": "invasive carcinoma"
+  },
+  "dental-panoramic": {
+    "title": "File:Basic panoramic radiograph.jpg",
+    "license": "CC BY 3.0",
+    "artist": "w: Coronation Dental Specialty Group",
+    "page": "https://commons.wikimedia.org/wiki/File:Basic_panoramic_radiograph.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Basic_panoramic_radiograph.jpg",
+    "expect": "dental caries / impaction"
+  }
+}

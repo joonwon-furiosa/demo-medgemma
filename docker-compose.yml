@@ -1,0 +1,16 @@
+services:
+  medgemma-demo:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # host.docker.internal works on Docker Desktop. On Linux, either add the
+      # extra_hosts entry below or point this at the host's LAN address.
+      MEDGEMMA_BASE_URL: ${MEDGEMMA_BASE_URL:-http://host.docker.internal:8001/v1}
+      MEDGEMMA_MODEL: ${MEDGEMMA_MODEL:-google/medgemma-4b-it}
+      MEDGEMMA_API_KEY: ${MEDGEMMA_API_KEY:-}
+      MOCK_MODE: ${MOCK_MODE:-false}
+      MEDGEMMA_TIMEOUT_S: ${MEDGEMMA_TIMEOUT_S:-120}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Dark is the product look, not a preference — the panels are tuned for a
+     booth screen under bright hall lighting, so contrast runs high. */
+  --bg: 225 18% 5%;
+  --panel: 224 17% 8%;
+  --panel-2: 224 16% 11%;
+  --line: 222 14% 18%;
+  --ink: 210 30% 96%;
+  --muted: 215 15% 65%;
+  --faint: 215 12% 45%;
+  --accent: 14 90% 56%;
+  --live: 152 62% 45%;
+  --data: 190 85% 55%;
+  --warn: 38 92% 58%;
+  --danger: 0 72% 58%;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", "Pretendard", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code",
+    "Roboto Mono", Menlo, monospace;
+}
+
+* { border-color: hsl(var(--line)); }
+
+/* Everything below is sized in rem, so the root size is the one dial that
+   scales type and spacing together. 18px rather than the browser default 16px:
+   this is read across a table at a booth, not at laptop distance. */
+html { font-size: 18px; }
+
+html, body { height: 100%; }
+
+body {
+  background: hsl(var(--bg));
+  color: hsl(var(--ink));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A faint instrument grid. Cheap, static, and it stops large dark panels from
+   reading as "unfinished" on a booth display. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(hsl(var(--line) / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--line) / 0.35) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 75%);
+  opacity: 0.5;
+  z-index: 0;
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--data));
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--line));
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--faint)); background-clip: content-box; }
+
+.prose-medical { line-height: 1.7; }
+.prose-medical h1, .prose-medical h2, .prose-medical h3 {
+  font-weight: 600; margin: 1.1em 0 0.45em; color: hsl(var(--ink));
+}
+.prose-medical h1 { font-size: 1.15rem; }
+.prose-medical h2 { font-size: 1.05rem; }
+.prose-medical h3 { font-size: 0.98rem; }
+.prose-medical p { margin: 0.55em 0; }
+.prose-medical ul, .prose-medical ol { margin: 0.55em 0; padding-left: 1.25em; }
+.prose-medical ul { list-style: disc; }
+.prose-medical ol { list-style: decimal; }
+.prose-medical li { margin: 0.22em 0; }
+.prose-medical strong { color: hsl(var(--ink)); font-weight: 650; }
+.prose-medical code {
+  font-family: var(--font-mono); font-size: 0.86em;
+  background: hsl(var(--panel-2)); padding: 0.12em 0.36em; border-radius: 5px;
+}
+.prose-medical pre {
+  background: hsl(var(--panel-2)); padding: 0.85em; border-radius: 10px;
+  overflow-x: auto; margin: 0.7em 0; border: 1px solid hsl(var(--line));
+}
+.prose-medical pre code { background: none; padding: 0; }
+.prose-medical table {
+  width: 100%; border-collapse: collapse; margin: 0.7em 0; font-size: 0.9em;
+}
+.prose-medical th, .prose-medical td {
+  border: 1px solid hsl(var(--line)); padding: 0.4em 0.6em; text-align: left;
+}
+.prose-medical th { background: hsl(var(--panel-2)); font-weight: 600; }
+.prose-medical blockquote {
+  border-left: 3px solid hsl(var(--accent)); padding-left: 0.85em;
+  margin: 0.7em 0; color: hsl(var(--muted));
+}
+
+/* Kiosk: another step up again, for a screen read at 2 m. */
+.kiosk { font-size: 21px; }
+.kiosk .kiosk-hide { display: none !important; }
