@@ -10,13 +10,16 @@ The demo exists to make three things visible in one screen: that the model reads
 the image, that the card answers fast (TTFT and tokens/sec, counting up live),
 and that the silicon doing it is an RNGD sitting a metre away.
 
+**New here? Go straight to [Quick start](#quick-start) and pick one of the three
+paths.** The first one needs nothing but this repo and two minutes.
+
 ---
 
 ## What it does
 
 | | |
 |---|---|
-| **Image in** | webcam capture (device picker, 3-second timer, mirror toggle), file drop / browse / clipboard paste, uncompressed DICOM, four bundled samples |
+| **Image in** | webcam capture (device picker, 3-second timer, mirror toggle), file drop / browse / clipboard paste, uncompressed DICOM, eight bundled studies |
 | **Before sending** | resized to 1024 px on the long edge and JPEG-compressed in the browser; zoom and crop in the preview |
 | **Ask** | streaming answers, multi-turn follow-ups on the same image, suggestion chips, English / Korean toggle |
 | **Modes** | General Q&A · Radiology report · Skin lesion · Pathology slide — each one a different system prompt |
@@ -28,93 +31,192 @@ and that the silicon doing it is an RNGD sitting a metre away.
 
 ---
 
-## Running it
+## Quick start
 
-The web app never talks to the card directly. It calls an OpenAI-compatible
-`furiosa-llm` endpoint, and every browser request goes through a Next.js API
-route — so the RNGD address stays server-side and CORS never enters the picture.
+**In a hurry? Pick the line that describes you.**
 
-### 1. The inference server (on the RNGD host)
+| You have… | Go to |
+|---|---|
+| Nothing but this repo, and you want to see the UI | [Path A — no accelerator needed](#path-a--just-show-me-the-ui-2-minutes) |
+| A machine with an RNGD card in it | [Path B — app and card on the same host](#path-b--app-and-card-on-the-same-host) |
+| A laptop, and the RNGD is on a server somewhere | [Path C — laptop at the booth](#path-c--laptop-at-the-booth-this-is-the-webcam-one) |
+
+You need **Node 20 or newer** for all three. Check with `node -v`. If you do not
+have it, install from [nodejs.org](https://nodejs.org/) or `brew install node`.
+
+---
+
+### Path A — "just show me the UI" (2 minutes)
+
+No card, no server, no network. The app serves a scripted answer so you can
+click through every screen.
+
+```bash
+git clone https://github.com/joonwon-furiosa/demo-medgemma.git
+cd demo-medgemma
+npm install
+echo "MOCK_MODE=true" > .env.local
+npm run dev
+```
+
+Open **http://localhost:3000**. The header will show a red `MOCK MODE` badge —
+that is correct, and it means nothing is being sent anywhere. Click a sample
+study on the left, then a suggested question, and watch the fake answer stream.
+
+---
+
+### Path B — app and card on the same host
+
+**Step 1 — start MedGemma on the card.** On the machine with the RNGD:
 
 ```bash
 furiosa-llm serve /path/to/medgemma-model \
   --served-model-name google/medgemma-4b-it \
-  --fxb medgemma-4b-w16a16-....fxb \
+  --fxb /path/to/medgemma-4b-w16a16-....fxb \
   --devices "npu:0:*" --host 127.0.0.1 --port 8001 \
   --enable-prefix-caching --mm-processor-cache-gb 4
 ```
 
-`--enable-prefix-caching` is what makes the **PREFIX CACHE** tile in the metrics
-strip move: a follow-up question on the same image reuses the image tokens
-instead of re-encoding them. Measured on this setup, a follow-up reused 466 of
-486 prompt tokens and its TTFT fell from 148 ms to 39 ms.
-
-### 2. Card telemetry (on the same host)
+Wait until it prints `Application startup complete`, then check it:
 
 ```bash
-python3 scripts/rngd_telemetry.py --port 8002 --host 127.0.0.1 --interval 0.5
+curl http://127.0.0.1:8001/v1/models
 ```
 
-Standard library only. It samples `furiosa-smi` on a timer and serves the last
-reading at `/telemetry`, so a room full of browsers does not turn into a
-`furiosa-smi` fork bomb.
+You should see `google/medgemma-4b-it`. If you do not, nothing below will work —
+fix this first.
 
-### 3. The web app
+> `--enable-prefix-caching` is what makes the **PREFIX CACHE** number in the demo
+> move. Leave it on; it is most of why a follow-up question answers in 39 ms.
+
+**Step 2 — start the telemetry feed** (this is what draws the power and
+temperature bars). Same machine, second terminal:
 
 ```bash
-cp .env.example .env.local     # then edit it
+python3 scripts/rngd_telemetry.py --port 8002
+```
+
+Standard library only — nothing to install. Check it:
+
+```bash
+curl http://127.0.0.1:8002/telemetry
+```
+
+**Step 3 — start the app.** Same machine, third terminal:
+
+```bash
 npm install
-npm run dev                    # http://localhost:3000
+cp .env.example .env.local        # the defaults already point at 8001 and 8002
+npm run dev
 ```
+
+Open **http://localhost:3000**. The badge in the top right should say
+**RNGD online** in green.
+
+---
+
+### Path C — laptop at the booth (this is the webcam one)
+
+The browser has to run on the machine the camera is plugged into, so the app
+runs on your laptop and reaches the card over an SSH tunnel.
+
+**Step 1 — on the RNGD server**, do Step 1 and Step 2 from Path B (furiosa-llm on
+8001, telemetry on 8002). Both bound to `127.0.0.1` — the tunnel is what reaches
+them, so nothing is exposed to the network.
+
+**Step 2 — on your laptop**, open a terminal and leave it running:
 
 ```bash
-npm run build && npm start     # production
+ssh -N -L 8001:127.0.0.1:8001 -L 8002:127.0.0.1:8002 you@your-rngd-host
 ```
 
-### Running the app on a laptop, with the card on a server
-
-This is the usual booth arrangement, and the one the webcam needs — the browser
-has to run on the machine the camera is plugged into. Tunnel both ports:
+Nothing prints. That is what success looks like. If the link is flaky, wrap it so
+it comes back on its own:
 
 ```bash
-ssh -N -L 8001:127.0.0.1:8001 -L 8002:127.0.0.1:8002 user@rngd-host
+while true; do ssh -N -o ServerAliveInterval=15 \
+  -L 8001:127.0.0.1:8001 -L 8002:127.0.0.1:8002 you@your-rngd-host; sleep 5; done
 ```
 
-and point `.env.local` at the local ends:
+**Step 3 — in a second terminal on your laptop:**
 
-```ini
-MEDGEMMA_BASE_URL=http://127.0.0.1:8001/v1
-RNGD_TELEMETRY_URL=http://127.0.0.1:8002/telemetry
+```bash
+git clone https://github.com/joonwon-furiosa/demo-medgemma.git
+cd demo-medgemma
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-### Environment
+Open **http://localhost:3000** and allow the camera when the browser asks.
 
-| Variable | Default | Meaning |
+> Use `localhost`, not your laptop's IP address. Browsers only hand over a camera
+> on `https://` or on `localhost`, so opening `http://192.168.1.20:3000` from
+> another device will show the camera tab's "this browser will not expose a
+> camera here" message. That is the browser's rule, not a bug here.
+
+---
+
+### Try it in this order
+
+1. **Click a sample study** on the left — the question it is normally asked is
+   filled in for you. Press **Send**.
+2. Watch the metrics strip: **TTFT** lands in ~50 ms, **throughput** settles
+   around 90 tok/s.
+3. **Ask a follow-up** ("Is the heart size normal?"). Watch **PREFIX CACHE** jump
+   — the image is not re-encoded, and TTFT drops to about a third.
+4. Switch the mode dropdown to **Radiology report** and ask the same thing again.
+   Same model, different job.
+5. Press **한국어** and ask again.
+6. Hit **Batch demo** in the metrics strip, then **One by one**, then **Run all
+   at once**. Eight studies, two wall clocks, and the power bars at the bottom
+   going from 41 W to 137 W.
+7. **Camera tab** → *Start camera* → point it at a printed film or a screen →
+   *Capture* → ask about it.
+8. Add `?kiosk=1` to the URL for the stand: bigger type, and it clears itself
+   after 90 seconds of nobody touching it.
+
+---
+
+### If something does not work
+
+| What you see | What it means | What to do |
 |---|---|---|
-| `MEDGEMMA_BASE_URL` | `http://127.0.0.1:8001/v1` | OpenAI-compatible base, including `/v1` |
-| `MEDGEMMA_MODEL` | `google/medgemma-4b-it` | Preferred model id. Checked against `/v1/models` at runtime; if the server does not serve it, the first id it reports is used and a warning is logged |
-| `MEDGEMMA_API_KEY` | *(empty)* | Only needed behind a gateway |
-| `MEDGEMMA_TIMEOUT_S` | `120` | Per-request generation timeout |
-| `MOCK_MODE` | `false` | `true` serves a scripted stream and contacts nothing |
-| `RNGD_TELEMETRY_URL` | `http://127.0.0.1:8002/telemetry` | Telemetry source, or `local` to shell out to `furiosa-smi` directly |
+| Red **RNGD offline** badge | The app cannot reach furiosa-llm | `curl http://127.0.0.1:8001/v1/models` — if that fails, the server or the tunnel is down |
+| `ECONNREFUSED` in the error card | Nothing is listening on that port | Path C: your `ssh -L` terminal died. Restart it |
+| Camera tab says the browser will not expose a camera | You opened the app by IP, not `localhost` | Use `http://localhost:3000`, or serve over HTTPS |
+| Telemetry says "unavailable" | `rngd_telemetry.py` is not running, or port 8002 is not tunnelled | Start it on the card host, add `-L 8002:127.0.0.1:8002` |
+| Answers arrive but are very short | A different model is being served | The header tooltip shows what `/v1/models` reported |
+| `npm install` fails | Node is too old | `node -v` must be 20 or newer |
+| Everything is fine but you want to rehearse offline | — | Put `MOCK_MODE=true` in `.env.local` and restart |
 
-### Webcam needs a secure context
+### Environment variables
 
-`getUserMedia` is only available on `https://` or on `localhost`. Opening the
-app at `http://192.168.x.x:3000` from another machine will show the camera tab's
-"this browser will not expose a camera here" state, which is the browser's rule,
-not a bug in the demo. Use `localhost`, an SSH tunnel, or put it behind HTTPS.
+Copy `.env.example` to `.env.local` and edit. Every one has a working default.
 
-### Docker
+| Variable | Default | What it is for |
+|---|---|---|
+| `MEDGEMMA_BASE_URL` | `http://127.0.0.1:8001/v1` | The furiosa-llm endpoint. Keep the `/v1` |
+| `MEDGEMMA_MODEL` | `google/medgemma-4b-it` | Preferred model id. If the server serves something else, that is used instead and a warning is logged |
+| `MEDGEMMA_API_KEY` | *(empty)* | Only if a gateway in front needs one |
+| `MEDGEMMA_TIMEOUT_S` | `120` | Give up on a generation after this long |
+| `MOCK_MODE` | `false` | `true` = scripted answers, no card contacted |
+| `RNGD_TELEMETRY_URL` | `http://127.0.0.1:8002/telemetry` | The power/temperature feed. `local` if the app itself can run `furiosa-smi` |
+
+### For a permanent install
 
 ```bash
-docker compose up --build        # or: docker build -t medgemma-demo . && docker run -p 3000:3000 ...
+npm run build && npm start        # production server on :3000
+```
+
+or with Docker:
+
+```bash
+docker compose up --build
 ```
 
 `docker-compose.yml` defaults `MEDGEMMA_BASE_URL` to `host.docker.internal`, with
-an `extra_hosts` mapping so it also resolves on Linux.
-
----
+an `extra_hosts` line so that resolves on Linux too.
 
 ## What was verified, and how
 
